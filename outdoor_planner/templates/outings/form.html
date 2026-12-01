@@ -2,7 +2,7 @@
 {% block title %}{{ 'Modifica' if outing else 'Nuova' }} uscita · Outdoor Planner{% endblock %}
 {% block content %}
 <h1>{{ 'Modifica uscita' if outing else 'Nuova uscita' }}</h1>
-<form method="post" enctype="multipart/form-data" novalidate>
+<form method="post" enctype="multipart/form-data">
   {{ form.hidden_tag() }}
   <label>{{ form.title.label.text }} {{ form.title() }}</label>
   {% for error in form.title.errors %}<small class="error">{{ error }}</small>{% endfor %}
