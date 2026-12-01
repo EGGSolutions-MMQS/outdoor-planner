@@ -1,5 +1,7 @@
 """Seed command: creates invented users and outings. No real personal data."""
 
+import os
+import secrets
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -10,9 +12,6 @@ from flask.cli import with_appcontext
 from .extensions import db
 from .models import ROLE_ORGANIZER, ROLE_PARTICIPANT, Comment, Outing, Signup, User
 from .services import gpx
-
-# Documented in the README: shared test password for all invented users.
-DEMO_PASSWORD = "demo-pass-2026"
 
 USERS = [
     ("marta_org", ROLE_ORGANIZER),
@@ -80,11 +79,11 @@ def _remove_uploaded_files():
         gpx.delete_gpx(current_app.config["UPLOAD_FOLDER"], outing.gpx_filename)
 
 
-def seed_database():
+def seed_database(password):
     users = {}
     for username, role in USERS:
         user = User(username=username, role=role)
-        user.set_password(DEMO_PASSWORD)
+        user.set_password(password)
         db.session.add(user)
         users[username] = user
 
@@ -125,5 +124,9 @@ def seed_command(reset):
     if db.session.execute(db.select(User)).first():
         click.echo("Database already has data: use --reset to recreate it.")
         raise SystemExit(1)
-    seed_database()
+    configured_password = os.environ.get("SEED_PASSWORD")
+    password = configured_password or secrets.token_urlsafe(12)
+    seed_database(password)
     click.echo(f"Seeded {len(USERS)} users and {len(OUTINGS)} outings.")
+    if not configured_password:
+        click.echo(f"Generated password for all seeded users: {password}")

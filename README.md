@@ -145,6 +145,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"   # genera una SECRET_
 | `SECRET_KEY` | Sì | — | Chiave per firmare sessioni e token CSRF. Senza, l'app non parte |
 | `DATABASE_URL` | No | `sqlite:///outdoor_planner.db` | Indirizzo del database |
 | `UPLOAD_FOLDER` | No | `uploads` | Cartella in cui salvare le tracce GPX |
+| `SEED_PASSWORD` | No | — | Password degli utenti di prova creati dal seed. Se manca, viene generata e stampata a terminale |
 
 Il file `.env` è escluso dal `.gitignore` e non va mai committato.
 
@@ -162,7 +163,9 @@ Poi aprire http://127.0.0.1:5001.
 
 ### Utenti di prova (inventati)
 
-Tutti hanno la password **`demo-pass-2026`**.
+Tutti gli utenti di prova hanno la stessa password. Per sceglierla, impostare `SEED_PASSWORD` nel file `.env` prima di lanciare il seed. Se la variabile è vuota o assente, il seed genera una password casuale e la stampa a terminale alla fine: annotarla, perché non viene mostrata di nuovo.
+
+Su un database già popolato, per cambiare la password bisogna ricrearlo con `seed --reset`.
 
 | Username | Ruolo |
 |---|---|
@@ -226,7 +229,6 @@ Ogni modifica è arrivata su `main` tramite branch e pull request:
 
 - **Posti e accessi simultanei**: il controllo dei posti disponibili non è protetto da accessi contemporanei. Due iscrizioni nello stesso istante sull'ultimo posto potrebbero passare entrambe.
 - **Modifica del luogo**: modificando un'uscita, se non si preme "Cerca luogo" resta il luogo precedente, anche se si è cambiato il testo del campo.
-- **Credenziali di prova nel codice**: la password dei dati di prova (`seed.py`) e la chiave della configurazione dei test (`config.py`) sono scritte in chiaro. Servono solo per lo sviluppo, ma ci aspettiamo che SonarQube e Fortify le segnalino.
 - **Meteo**: disponibile solo da oggi a 15 giorni; per le uscite passate non viene mostrato.
 - **Fuori dall'MVP**: niente recupero della password, niente ruolo amministratore, niente notifiche, niente paginazione della home, niente mappa del percorso GPX, nessun limite ai tentativi di login.
 - **Solo sviluppo locale**: l'app usa il server di sviluppo di Flask e SQLite; non è configurata per la messa in produzione.
