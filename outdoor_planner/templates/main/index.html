@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Prossime uscite</h1>
+<label for="q" class="visually-hidden">Cerca per titolo o luogo</label>
 <form method="get" action="{{ url_for('main.index') }}" role="search">
-  <input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Cerca per titolo o luogo">
+  <input type="search" id="q" name="q" value="{{ q }}" maxlength="100" placeholder="Cerca per titolo o luogo">
   <button type="submit">Cerca</button>
 </form>
 
